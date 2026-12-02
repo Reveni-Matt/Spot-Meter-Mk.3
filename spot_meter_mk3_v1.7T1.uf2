@@ -1,0 +1,2600 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║  FIRMWARE REPO — paste your GitHub repo address between the   ║
+     ║  quotes on the next line. That's the only thing to edit.      ║
+     ║                                                              ║
+     ║  Works with:                                                  ║
+     ║    https://github.com/owner/repo                              ║
+     ║    https://github.com/owner/repo/tree/main/some-folder        ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<script>window.FIRMWARE_REPO_URL = "https://github.com/Reveni-Matt/Spot-Meter-Mk.3";</script>
+
+<!-- Everything below is the page itself — no need to edit it.
+     Paste this whole file into a Squarespace Code Block. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ------------------------------------------------------------------
+   Firmware update page — plain document style, matching a single
+   rounded geometric sans font, white background, taupe accent.
+------------------------------------------------------------------- */
+
+:root {
+  --paper: #ffffff;
+  --ink: #171717;
+  --ink-dim: #6e6e6e;
+  --border: #dcd9d0;
+  --accent: #96907d;
+  --accent-dark: #7d7767;
+  --red: #cc3327;
+
+  --font: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 24px 96px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 780px;
+}
+
+p, li { font-size: 1.02rem; line-height: 1.65; }
+
+/* ---------- Top: centered flash tool ---------- */
+
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.hero h1 {
+  font-size: 2.1rem;
+  font-weight: 600;
+  margin: 0 0 14px;
+  line-height: 1.25;
+}
+
+.hero p {
+  color: var(--ink-dim);
+  max-width: 56ch;
+  margin: 0 auto 28px;
+}
+
+.tool {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  color: var(--ink-dim);
+}
+
+.led .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.2s;
+}
+
+.led.on .dot { background: #4f8a63; }
+.led.on { color: #4f8a63; }
+
+.empty-state {
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.empty-state.ok { color: #4f8a63; }
+.empty-state.err { color: var(--red); }
+
+.dropzone-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-dim);
+  align-self: flex-start;
+}
+
+#reloadFwBtn {
+  padding: 6px 14px;
+  font-size: 0.82rem;
+}
+
+.fw-select {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 11px 36px 11px 14px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e6e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  transition: border-color 0.15s;
+}
+
+.fw-select:hover { border-color: var(--accent); }
+
+.fw-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fw-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  font-size: 0.9rem;
+  margin: 0;
+  text-align: left;
+}
+
+.readout dt { color: var(--ink-dim); }
+.readout dd { margin: 0; font-weight: 500; word-break: break-all; }
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+button {
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 12px 22px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.05s;
+}
+
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dropzone {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 16px;
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+  cursor: pointer;
+  background: var(--paper);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dropzone:hover,
+.dropzone.drag {
+  border-color: var(--accent);
+  background: #faf9f6;
+}
+
+.dropzone strong {
+  color: var(--ink);
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+
+.dropzone input { display: none; }
+
+.file-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.88rem;
+  background: #faf9f6;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+
+.file-chip button {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  color: var(--accent-dark);
+}
+
+.progress-track {
+  width: 100%;
+  height: 3px;
+  background: #f0eee8;
+  border-radius: 2px;
+  overflow: hidden;
+  display: none;
+}
+
+.progress-track.active { display: block; }
+
+.progress-fill {
+  height: 100%;
+  width: 30%;
+  background: var(--accent);
+  animation: sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(330%); }
+}
+
+.log {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  background: #faf9f6;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  height: 150px;
+  overflow-y: auto;
+  color: var(--ink-dim);
+  text-align: left;
+}
+
+.log .line { white-space: pre-wrap; word-break: break-all; }
+.log .line.err { color: var(--red); }
+.log .line.ok { color: #4f8a63; }
+.log .line.cmd { color: var(--accent-dark); }
+
+.privacy-note {
+  font-size: 0.82rem;
+  color: var(--ink-dim);
+  margin-top: 4px;
+}
+
+/* ---------- Body content (plain, left-aligned) ---------- */
+
+.content h2 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0 0 18px;
+}
+
+.content h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 36px 0 14px;
+}
+
+.callout {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.callout-body {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.note-bold {
+  font-weight: 600;
+  margin: 24px 0;
+}
+
+a {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+
+a:hover { color: var(--ink); }
+
+.versions { margin: 20px 0 0; }
+
+.versions .version-row {
+  margin-bottom: 22px;
+}
+
+.versions .v-line {
+  font-size: 1.02rem;
+  margin-bottom: 6px;
+}
+
+.versions .v-line .num { font-weight: 500; }
+
+.versions ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+}
+
+.versions ul li { font-size: 0.98rem; }
+
+.archive-link { display: inline-block; margin-top: 6px; font-size: 0.95rem; }
+
+.install-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.install-links a { font-weight: 500; }
+
+footer {
+  margin-top: 48px;
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+footer a { color: var(--ink-dim); }
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 1.6rem; }
+}
+
+</style>
+
+<div class="wrap">
+
+  <section class="hero">
+    <h1>Update Your Firmware</h1>
+    <p>Connect your device over USB and flash the latest firmware right from this page &mdash; no software to install.</p>
+
+    <div class="tool">
+      <span class="led" id="connLed"><span class="dot"></span><span id="connLedText">No device connected</span></span>
+
+      <div id="deviceEmpty" class="empty-state">Put your device into update mode, then connect.</div>
+      <dl class="readout" id="deviceReadout" style="display:none;"></dl>
+
+      <div class="btn-row">
+        <button class="primary" id="connectBtn">Connect Device</button>
+        <button id="disconnectBtn" style="display:none;">Disconnect</button>
+      </div>
+
+      <label class="dropzone-label" for="fwSelect">Firmware version to install</label>
+      <select id="fwSelect" class="fw-select"></select>
+      <div id="fwStatus" class="empty-state">Checking for firmware…</div>
+      <button id="reloadFwBtn" style="align-self:center;">Refresh firmware list</button>
+
+      <div class="btn-row">
+        <button class="primary" id="flashBtn" disabled>Flash Device</button>
+        <button id="rebootBtn" disabled>Reboot Device</button>
+      </div>
+      <div class="progress-track" id="progressTrack"><div class="progress-fill"></div></div>
+
+      <div class="log" id="log"></div>
+    </div>
+
+    <p class="privacy-note">Works in Chrome, Edge and other Chromium-based browsers. Safari and Firefox aren't supported yet &mdash; use the manual download and instructions below instead.</p>
+  </section>
+
+  <footer>
+    Update tool built with <a href="https://github.com/piersfinlayson/picoflash" target="_blank" rel="noopener">pico&#9889;flash</a>, MIT licensed.
+  </footer>
+
+</div>
+
+<script type="module">
+// ---- pkg/constants.js ----
+// Copyright (C) 2026 Piers Finlayson <piers@piers.rocks>
+//
+// MIT License
+
+const ROM_START = 0x00000000;
+const ROM_END_RP2040 = 0x00004000;
+const ROM_END_RP2350 = 0x00008000;
+
+const FLASH_START = 0x10000000;
+
+const XIP_SRAM_START_RP2040 = 0x15000000;
+const XIP_SRAM_END_RP2040 = 0x15004000;
+const XIP_SRAM_START_RP2350 = 0x13ffc000;
+const XIP_SRAM_END_RP2350 = 0x14000000;
+
+const SRAM_START_RP2040 = 0x20000000;
+const SRAM_END_RP2040 = 0x20042000;
+const SRAM_END_RP2350 = 0x20082000;
+
+const PAGE_SIZE = 0x100;
+const SECTOR_SIZE = 0x1000;
+const STACK_POINTER_RP2040 = SRAM_END_RP2040;
+const STACK_POINTER_RP2350 = SRAM_END_RP2350;
+
+const PICOBOOT_VID = 0x2E8A;
+const PICOBOOT_PID_RP2040 = 0x0003;
+const PICOBOOT_PID_RP2350 = 0x000f;
+
+const PICOBOOT_MAGIC = 0x431FD10B;
+
+// GET_INFO command - we only ever ask for the system chip info, which is what
+// tells an RP2350 apart from anything else.
+const GET_INFO_TYPE_SYS = 0x01;
+const GET_INFO_SYS_CHIP_INFO = 0x00000001;
+const GET_INFO_RESPONSE_SIZE = 32;
+
+const UF2_RP2040_FAMILY_ID = 0xE48BFF56;
+const UF2_ABSOLUTE_FAMILY_ID = 0xE48BFF57;
+const UF2_DATA_FAMILY_ID = 0xE48BFF58;
+const UF2_RP2350_ARM_S_FAMILY_ID = 0xE48BFF59;
+const UF2_RP2350_RISCV_FAMILY_ID = 0xE48BFF5A;
+const UF2_RP2350_ARM_NS_FAMILY_ID = 0xE48BFF5B;
+const UF2_FAMILY_ID_MAX = 0xE48BFF5B;
+
+const PICOBOOT_USB_CLASS = 0xFF;
+const PICOBOOT_USB_SUBCLASS = 0x00;
+
+const REQUEST_RESET = 0x41;
+const REQUEST_GET_COMMAND_STATUS = 0x42;
+const RESPONSE_GET_COMMAND_STATUS_SIZE = 16;
+
+const DEFAULT_ENDPOINT_TIMEOUT = 5000;
+const DEFAULT_COMMAND_STATUS_TIMEOUT = 1000;
+const DEFAULT_RESET_TIMEOUT = 1000;
+
+// ---- pkg/errors.js ----
+// Copyright (C) 2025 Piers Finlayson <piers@piers.rocks>
+//
+// MIT License
+
+class PicobootError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = 'PicobootError';
+    }
+}
+
+class UsbError extends PicobootError {
+    constructor(message, target, originalError) {
+        super(message);
+        this.name = 'UsbError';
+        this.target = target;
+        this.originalError = originalError;
+    }
+}
+
+class ProtocolError extends PicobootError {
+    constructor(message, target) {
+        super(message);
+        this.name = 'ProtocolError';
+        this.target = target;
+    }
+}
+
+class ValidationError extends PicobootError {
+    constructor(message, target) {
+        super(message);
+        this.name = 'ValidationError';
+        this.target = target;
+    }
+}
+
+class NotFoundError extends PicobootError {
+    constructor(message) {
+        super(message);
+        this.name = 'NotFoundError';
+    }
+}
+
+class StatusError extends PicobootError {
+    constructor(message, target, status) {
+        super(message);
+        this.name = 'StatusError';
+        this.target = target;
+        this.status = status;
+    }
+}
+
+// ---- pkg/target.js ----
+// Copyright (C) 2025 Piers Finlayson <piers@piers.rocks>
+//
+// MIT License
+
+
+
+class Target {
+    /**
+     * @param {string} type - 'RP2040', 'RP2350', or 'CUSTOM'
+     * @param {number} [vid]
+     * @param {number} [pid]
+     */
+    constructor(type, vid, pid) {
+        this.type = type;
+        if (type === 'CUSTOM') {
+            this.vid = vid;
+            this.pid = pid;
+        } else {
+            this.vid = PICOBOOT_VID;
+            this.pid = type === 'RP2040' ? PICOBOOT_PID_RP2040 : PICOBOOT_PID_RP2350;
+        }
+    }
+
+    /**
+     * @param {USBDevice} device
+     * @returns {Target}
+     */
+    static fromDevice(device) {
+        const vid = device.vendorId;
+        const pid = device.productId;
+        
+        if (vid === PICOBOOT_VID && pid === PICOBOOT_PID_RP2040) {
+            return new Target('RP2040');
+        } else if (vid === PICOBOOT_VID && pid === PICOBOOT_PID_RP2350) {
+            return new Target('RP2350');
+        } else {
+            return new Target('CUSTOM', vid, pid);
+        }
+    }
+
+    /**
+     * @returns {number}
+     */
+    getVid() {
+        return this.vid;
+    }
+
+    /**
+     * @returns {number}
+     */
+    getPid() {
+        return this.pid;
+    }
+
+    /**
+     * @returns {number}
+     */
+    flashStart() {
+        return FLASH_START;
+    }
+
+    /**
+     * @returns {number}
+     */
+    flashSectorSize() {
+        return SECTOR_SIZE;
+    }
+
+    /**
+     * @returns {number}
+     */
+    flashPageSize() {
+        return PAGE_SIZE;
+    }
+
+    /**
+     * @returns {number|null}
+     */
+    defaultStackPointer() {
+        switch (this.type) {
+            case 'RP2040': return STACK_POINTER_RP2040;
+            case 'RP2350': return STACK_POINTER_RP2350;
+            default: return null;
+        }
+    }
+
+    /**
+     * @returns {string}
+     */
+    toString() {
+        if (this.type === 'CUSTOM') {
+            return `${this.vid.toString(16).padStart(4, '0')}:${this.pid.toString(16).padStart(4, '0')}`;
+        }
+        return this.type;
+    }
+}
+
+// ---- pkg/commands.js ----
+// Copyright (C) 2026 Piers Finlayson <piers@piers.rocks>
+//
+// MIT License
+
+
+
+class PicobootCmdId {
+    static EXCLUSIVE_ACCESS = 0x1;
+    static REBOOT = 0x2;
+    static REBOOT2 = 0xA;
+    static FLASH_ERASE = 0x3;
+    static WRITE = 0x5;
+    static EXIT_XIP = 0x6;
+    static ENTER_XIP = 0x7;
+    static EXEC = 0x8;
+    static VECTORIZE_FLASH = 0x9;
+    static OTP_WRITE = 0xD;
+    static GET_INFO = 0x8B;
+    static OTP_READ = 0x8C;
+    static READ = 0x84;
+
+    /**
+     * @param {number} cmdId
+     * @returns {string}
+     */
+    static toString(cmdId) {
+        switch (cmdId) {
+            case this.EXCLUSIVE_ACCESS: return 'EXCLUSIVE_ACCESS';
+            case this.REBOOT: return 'REBOOT';
+            case this.REBOOT2: return 'REBOOT2';
+            case this.FLASH_ERASE: return 'FLASH_ERASE';
+            case this.WRITE: return 'WRITE';
+            case this.EXIT_XIP: return 'EXIT_XIP';
+            case this.ENTER_XIP: return 'ENTER_XIP';
+            case this.EXEC: return 'EXEC';
+            case this.VECTORIZE_FLASH: return 'VECTORIZE_FLASH';
+            case this.GET_INFO: return 'GET_INFO';
+            case this.OTP_READ: return 'OTP_READ';
+            case this.OTP_WRITE: return 'OTP_WRITE';
+            case this.READ: return 'READ';
+            default: return 'UNKNOWN';
+        }
+    }
+
+    /**
+     * @param {number} cmdId
+     * @returns {'IN'|'OUT'}
+     */
+    static direction(cmdId) {
+        return (cmdId & 0x80) !== 0 ? 'IN' : 'OUT';
+    }
+}
+
+class PicobootStatus {
+    static OK = 0;
+    static UNKNOWN_CMD = 1;
+    static INVALID_CMD_LENGTH = 2;
+    static INVALID_TRANSFER_LENGTH = 3;
+    static INVALID_ADDRESS = 4;
+    static BAD_ALIGNMENT = 5;
+    static INTERLEAVED_WRITE = 6;
+    static REBOOTING = 7;
+    static UNKNOWN_ERROR = 8;
+    static INVALID_STATE = 9;
+    static NOT_PERMITTED = 10;
+    static INVALID_ARG = 11;
+    static BUFFER_TOO_SMALL = 12;
+    static PRECONDITION_NOT_MET = 13;
+    static MODIFIED_DATA = 14;
+    static INVALID_DATA = 15;
+    static NOT_FOUND = 16;
+    static UNSUPPORTED_MODIFICATION = 17;
+}
+
+class PicobootCmd {
+    /**
+     * @param {number} cmdId
+     * @param {number} cmdSize
+     * @param {number} transferLen
+     * @param {Uint8Array} args
+     */
+    constructor(cmdId, cmdSize, transferLen, args) {
+        this.magic = PICOBOOT_MAGIC;
+        this.token = 0;
+        this.cmdId = cmdId;
+        this.cmdSize = cmdSize;
+        this.transferLen = transferLen;
+        this.args = args;
+    }
+
+    /**
+     * @param {number} token
+     * @returns {PicobootCmd}
+     */
+    setToken(token) {
+        this.token = token;
+        return this;
+    }
+
+    /**
+     * @returns {number}
+     */
+    getTransferLen() {
+        return this.transferLen;
+    }
+
+    /**
+     * @returns {number}
+     */
+    id() {
+        return this.cmdId;
+    }
+
+    /**
+     * @returns {'IN'|'OUT'}
+     */
+    direction() {
+        return PicobootCmdId.direction(this.cmdId);
+    }
+
+    /**
+     * @returns {boolean}
+     */
+    isDataTransfer() {
+        return this.transferLen !== 0;
+    }
+
+    /**
+     * @returns {Uint8Array}
+     */
+    toBytes() {
+        const buffer = new ArrayBuffer(32);
+        const view = new DataView(buffer);
+        
+        view.setUint32(0, this.magic, true);
+        view.setUint32(4, this.token, true);
+        view.setUint8(8, this.cmdId);
+        view.setUint8(9, this.cmdSize);
+        view.setUint16(10, 0, true);
+        view.setUint32(12, this.transferLen, true);
+        
+        for (let i = 0; i < 16; i++) {
+            view.setUint8(16 + i, this.args[i]);
+        }
+        
+        return new Uint8Array(buffer);
+    }
+
+    /**
+     * @param {number} exclusive
+     * @returns {PicobootCmd}
+     */
+    static exclusiveAccess(exclusive) {
+        const args = new Uint8Array(16);
+        args[0] = exclusive;
+        return new PicobootCmd(PicobootCmdId.EXCLUSIVE_ACCESS, 1, 0, args);
+    }
+
+    /**
+     * @param {number} pc
+     * @param {number} sp
+     * @param {number} delay
+     * @returns {PicobootCmd}
+     */
+    static reboot(pc, sp, delay) {
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+        view.setUint32(0, pc, true);
+        view.setUint32(4, sp, true);
+        view.setUint32(8, delay, true);
+        view.setUint32(12, 0, true);
+        return new PicobootCmd(PicobootCmdId.REBOOT, 12, 0, args);
+    }
+
+    /**
+     * @param {number} flags
+     * @param {number} p0
+     * @param {number} p1
+     * @param {number} delay
+     * @returns {PicobootCmd}
+     */
+    static reboot2(flags, p0, p1, delay) {
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+        view.setUint32(0, flags, true);
+        view.setUint32(4, delay, true);
+        view.setUint32(8, p0, true);
+        view.setUint32(12, p1, true);
+        return new PicobootCmd(PicobootCmdId.REBOOT2, 0x10, 0, args);
+    }
+
+    /**
+     * @param {number} addr
+     * @param {number} size
+     * @returns {PicobootCmd}
+     */
+    static flashErase(addr, size) {
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+        view.setUint32(0, addr, true);
+        view.setUint32(4, size, true);
+        view.setUint32(8, 0, true);
+        view.setUint32(12, 0, true);
+        return new PicobootCmd(PicobootCmdId.FLASH_ERASE, 8, 0, args);
+    }
+
+    /**
+     * @param {number} addr
+     * @param {number} size
+     * @returns {PicobootCmd}
+     */
+    static flashWrite(addr, size) {
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+        view.setUint32(0, addr, true);
+        view.setUint32(4, size, true);
+        view.setUint32(8, 0, true);
+        view.setUint32(12, 0, true);
+        return new PicobootCmd(PicobootCmdId.WRITE, 8, size, args);
+    }
+
+    /**
+     * @param {number} addr
+     * @param {number} size
+     * @returns {PicobootCmd}
+     */
+    static flashRead(addr, size) {
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+        view.setUint32(0, addr, true);
+        view.setUint32(4, size, true);
+        view.setUint32(8, 0, true);
+        view.setUint32(12, 0, true);
+        return new PicobootCmd(PicobootCmdId.READ, 8, size, args);
+    }
+
+    /**
+     * @returns {PicobootCmd}
+     */
+    static enterXip() {
+        const args = new Uint8Array(16);
+        return new PicobootCmd(PicobootCmdId.ENTER_XIP, 0, 0, args);
+    }
+
+    /**
+     * @returns {PicobootCmd}
+     */
+    static exitXip() {
+        const args = new Uint8Array(16);
+        return new PicobootCmd(PicobootCmdId.EXIT_XIP, 0, 0, args);
+    }
+    
+    /**
+     * @param {number} firstRow - first OTP row to read (1 row = 16 bytes)
+     * @param {number} rowCount - number of OTP rows to write (1 row = 16 bytes)
+     * @param {boolean} ecc - whether to return ECC rows
+     * @returns {PicobootCmd}
+     */
+    static otpRead(firstRow, rowCount, ecc) {
+        let size = rowCount * (ecc ? 2 : 4);
+
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+
+        view.setUint16(0, firstRow, true);
+        view.setUint16(2, rowCount, true);
+        view.setUint8(4, ecc ? 1 : 0);
+        console.log(`OTP Read Command - firstRow: ${firstRow}, rowCount: ${rowCount}, ecc: ${ecc}, size: ${size}`);
+        return new PicobootCmd(PicobootCmdId.OTP_READ, 5, size, args);
+    }
+
+    /**
+     * Asks the device for its chip info - the package variant and chip ID.
+     * Only the RP2350 answers this, so it doubles as a way of telling what
+     * chip a device with unrecognised USB IDs is built on.
+     *
+     * The transfer length has to be a multiple of 4 and big enough for the
+     * reply, otherwise the stock bootrom halts the endpoint.  32 bytes is a
+     * little over the largest reply we can get.
+     * @returns {PicobootCmd}
+     */
+    static chipInfo() {
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+        view.setUint8(0, GET_INFO_TYPE_SYS);
+        view.setUint32(4, GET_INFO_SYS_CHIP_INFO, true);
+        return new PicobootCmd(PicobootCmdId.GET_INFO, 0x10, GET_INFO_RESPONSE_SIZE, args);
+    }
+
+    /**
+     * @param {number} rowIndex - OTP row index to write (1 row = 16 bytes)
+     * @param {Uint8Array} data - OTP data
+     * @param {boolean} ecc - whether to write ECC 16-bit rows or 32-bit rows
+     */
+    static otpWrite(rowIndex, data, ecc) {
+        // Check data length is multiple of 2 bytes (ecc) or 4 bytes (no ecc)
+        if (ecc && (data.length % 2 !== 0)) {
+            throw new Error('OTP data length must be multiple of 2 bytes when writing with ECC');
+        }
+        if (!ecc && (data.length % 4 !== 0)) {
+            throw new Error('OTP data length must be multiple of 4 bytes when writing without ECC');
+        }
+
+        let rowCount = data.length / (ecc ? 2 : 4);
+
+        const args = new Uint8Array(16);
+        const view = new DataView(args.buffer);
+        
+        view.setUint16(0, rowIndex, true);
+        view.setUint16(2, rowCount, true);
+        view.setUint8(4, ecc ? 1 : 0);
+        console.log(`OTP Write Command - rowIndex: ${rowIndex}, rowCount: ${rowCount}, ecc: ${ecc}, dataLength: ${data.length}`);
+        return new PicobootCmd(PicobootCmdId.OTP_WRITE, 5, data.length, args);
+    }
+
+}
+
+class PicobootStatusCmd {
+    /**
+     * @param {Uint8Array} data - 16-byte status response
+     */
+    constructor(data) {
+        const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+        this.token = view.getUint32(0, true);
+        this.statusCode = view.getUint32(4, true);
+        this.cmdId = view.getUint8(8);
+        this.inProgress = view.getUint8(9);
+    }
+
+    /**
+     * @returns {number}
+     */
+    getToken() {
+        return this.token;
+    }
+
+    /**
+     * @returns {number}
+     */
+    getStatusCode() {
+        return this.statusCode;
+    }
+
+    /**
+     * @returns {string}
+     */
+    getStatusName() {
+        switch (this.statusCode) {
+            case PicobootStatus.OK: return 'OK';
+            case PicobootStatus.UNKNOWN_CMD: return 'UNKNOWN_CMD';
+            case PicobootStatus.INVALID_CMD_LENGTH: return 'INVALID_CMD_LENGTH';
+            case PicobootStatus.INVALID_TRANSFER_LENGTH: return 'INVALID_TRANSFER_LENGTH';
+            case PicobootStatus.INVALID_ADDRESS: return 'INVALID_ADDRESS';
+            case PicobootStatus.BAD_ALIGNMENT: return 'BAD_ALIGNMENT';
+            case PicobootStatus.INTERLEAVED_WRITE: return 'INTERLEAVED_WRITE';
+            case PicobootStatus.REBOOTING: return 'REBOOTING';
+            case PicobootStatus.UNKNOWN_ERROR: return 'UNKNOWN_ERROR';
+            case PicobootStatus.INVALID_STATE: return 'INVALID_STATE';
+            case PicobootStatus.NOT_PERMITTED: return 'NOT_PERMITTED';
+            case PicobootStatus.INVALID_ARG: return 'INVALID_ARG';
+            case PicobootStatus.BUFFER_TOO_SMALL: return 'BUFFER_TOO_SMALL';
+            case PicobootStatus.PRECONDITION_NOT_MET: return 'PRECONDITION_NOT_MET';
+            case PicobootStatus.MODIFIED_DATA: return 'MODIFIED_DATA';
+            case PicobootStatus.INVALID_DATA: return 'INVALID_DATA';
+            case PicobootStatus.NOT_FOUND: return 'NOT_FOUND';
+            case PicobootStatus.UNSUPPORTED_MODIFICATION: return 'UNSUPPORTED_MODIFICATION';
+            default: return `UNKNOWN(${this.statusCode})`;
+        }
+    }
+
+    /**
+     * @returns {number}
+     */
+    getCmdId() {
+        return this.cmdId;
+    }
+
+    /**
+     * @returns {string}
+     */
+    getCmdName() {
+        return PicobootCmdId.toString(this.cmdId);
+    }
+
+    /**
+     * @returns {boolean}
+     */
+    isInProgress() {
+        return this.inProgress !== 0;
+    }
+
+    /**
+     * @returns {boolean}
+     */
+    isOk() {
+        return this.statusCode === PicobootStatus.OK;
+    }
+
+    /**
+     * @returns {string}
+     */
+    toString() {
+        return `Status[token=${this.token}, status=${this.getStatusName()}, cmd=${this.getCmdName()}, inProgress=${this.isInProgress()}]`;
+    }
+}
+
+// ---- pkg/connection.js ----
+// Copyright (C) 2026 Piers Finlayson <piers@piers.rocks>
+//
+// MIT License
+
+
+
+
+
+
+class Connection {
+    /**
+     * @param {USBDevice} device
+     * @param {Target} target
+     * @param {USBInterface} usbInterface
+     * @param {number} outEp
+     * @param {number} inEp
+     * @param {number} inEpMaxPacketSize
+     * @param {Object} timeouts
+     */
+    constructor(device, target, usbInterface, outEp, inEp, inEpMaxPacketSize, timeouts) {
+        this.device = device;
+        this.target = target;
+        this.interface = usbInterface;
+        this.outEp = outEp;
+        this.inEp = inEp;
+        this.inEpMaxPacketSize = inEpMaxPacketSize;
+        this.timeouts = timeouts;
+        this.cmdToken = 1;
+    }
+
+    /**
+     * @returns {Promise<PicobootStatusCmd>}
+     */
+    async getCommandStatus() {
+        console.log('Getting command status');
+        
+        let result;
+        try {
+            result = await this.device.controlTransferIn({
+                requestType: 'vendor',
+                recipient: 'interface',
+                request: REQUEST_GET_COMMAND_STATUS,
+                value: 0,
+                index: this.interface.interfaceNumber
+            }, RESPONSE_GET_COMMAND_STATUS_SIZE);
+        } catch (e) {
+            throw new UsbError(
+                `Failed to get command status: ${e.message}`,
+                this.target,
+                e
+            );
+        }
+        
+        console.log(`Control transfer completed with status: ${result.status}`);
+        if (result.status !== 'ok') {
+            throw new StatusError(
+                `Control transfer returned status: ${result.status}`,
+                this.target,
+                result.status
+            );
+        }
+        
+        const data = new Uint8Array(result.data.buffer);
+        const status = new PicobootStatusCmd(data);
+        
+        console.log(`Command status: ${status.toString()}`);
+        
+        return status;
+    }
+
+    /**
+     * @param {string} direction - 'in' or 'out'
+     * @param {number} ep_num
+     * @returns {Promise<boolean>}
+     */
+    async getHaltState(direction, ep_num) {
+        const ep_addr = (direction === 'in' ? 0x80 : 0x00) | ep_num;
+        const result = await this.device.controlTransferIn({
+            requestType: 'standard',
+            recipient: 'endpoint',
+            request: 0x00,       // GET_STATUS
+            value: 0x0000,
+            index: ep_addr
+        }, 2);
+
+        if (result.status !== 'ok') {
+            throw new Error(`GET_STATUS failed: ${result.status}`);
+        }
+        const status = new DataView(result.data.buffer).getUint16(0, true);
+        // Bit 0 of the status indicates whether the endpoint is halted
+        const halted = (status & 0x0001) !== 0;
+        return halted;
+    }
+
+    /**
+     * @returns {Promise<void>}
+     */
+    async resetInterface() {
+        console.log('Resetting PICOBOOT interface');
+
+        // Send INTERFACE_RESET request to the device - this causes it to
+        // clear HALT on both bulk endpoints if set
+        console.log('Sending INTERFACE_RESET');
+        try {
+            await this.device.controlTransferOut({
+                requestType: 'vendor',
+                recipient: 'interface',
+                request: REQUEST_RESET,
+                value: 0,
+                index: this.interface.interfaceNumber
+            });
+            console.log('Interface reset complete');
+        } catch (e) {
+            throw new UsbError(
+                `Failed to reset PICOBOOT interface: ${e.message}`,
+                this.target,
+                e
+            );
+        }
+    }
+
+    /**
+     * @param {PicobootCmd} cmd
+     * @param {Uint8Array} [buf]
+     * @returns {Promise<Uint8Array>}
+     */
+    async sendCmd(cmd, buf) {
+        cmd.setToken(this.nextToken());
+        
+        const cmdBytes = cmd.toBytes();
+        console.log(`Sending command ${PicobootCmdId.toString(cmd.id())} (token: ${cmd.token})`);
+        
+        await this.bulkWrite(cmdBytes, true);
+        
+        let result = new Uint8Array(0);
+        
+        if (cmd.isDataTransfer()) {
+            if (cmd.direction() === 'IN') {
+                result = await this.bulkRead(cmd.getTransferLen(), true);
+            } else {
+                if (!buf) {
+                    throw new ProtocolError(
+                        `Missing buffer for OUT data transfer command ${PicobootCmdId.toString(cmd.id())}`,
+                        this.target
+                    );
+                }
+                await this.bulkWrite(buf, true);
+            }
+        }
+        
+        if (cmd.direction() === 'IN') {
+            await this.bulkWrite(new Uint8Array([0]), false);
+        } else {
+            await this.bulkRead(1, false);
+        }
+        
+        return result;
+    }
+
+    /**
+     * @param {number} exclusive - 0: not exclusive, 1: exclusive, 2: exclusive and eject
+     * @returns {Promise<void>}
+     */
+    async setExclusiveAccess(exclusive) {
+        console.log(`Setting exclusive access mode: ${exclusive}`);
+        const cmd = PicobootCmd.exclusiveAccess(exclusive);
+        await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * Reads the chip's package variant and chip ID using the GET_INFO command.
+     *
+     * Only the RP2350 answers this, so a successful read also tells us the
+     * chip is an RP2350 when the USB IDs are not Raspberry Pi's own.
+     *
+     * The interface is reset first, because a device left over from an earlier
+     * operation can have its bulk endpoint halted, and the command write
+     * stalls if it is.
+     *
+     * The reply is a word array - word 0 says how many words follow, and the
+     * three chip info words are always the last three of them.  The stock
+     * bootrom puts a flags word in front of them and picobootx does not, so
+     * they are found by counting back from the end rather than by a fixed
+     * offset.
+     * @returns {Promise<{packageSel: number, deviceIdLow: number, deviceIdHigh: number}>}
+     */
+    async readChipInfo() {
+        await this.resetInterface();
+
+        const resp = await this.sendCmd(PicobootCmd.chipInfo(), null);
+        const view = new DataView(resp.buffer, resp.byteOffset, resp.byteLength);
+        const word = (i) => view.getUint32(i * 4, true);
+
+        const count = resp.length >= 4 ? word(0) : 0;
+        if (count < 3 || resp.length < (count + 1) * 4) {
+            throw new ProtocolError(
+                `GET_INFO returned ${resp.length} bytes with word count ${count} - too short`,
+                this.target
+            );
+        }
+
+        const first = count - 2;
+        const chipInfo = {
+            packageSel: word(first),
+            deviceIdLow: word(first + 1),
+            deviceIdHigh: word(first + 2),
+        };
+        console.log(`Chip info: package_sel=${chipInfo.packageSel}, device_id=${chipInfo.deviceIdHigh.toString(16).padStart(8, '0')}${chipInfo.deviceIdLow.toString(16).padStart(8, '0')}`);
+        return chipInfo;
+    }
+
+    /**
+     * @param {number} delayMs
+     * @returns {Promise<void>}
+     */
+    async reboot(delayMs) {
+        console.log(`Rebooting device with ${delayMs}ms delay`);
+        
+        if (this.target.type === 'RP2040') {
+            await this.rebootRp2040(0, this.target.defaultStackPointer(), delayMs);
+        } else if (this.target.type === 'RP2350') {
+            await this.rebootRp2350(0, 0, 0, delayMs);
+        } else {
+            throw new ProtocolError(
+                'Reboot command not supported for custom targets',
+                this.target
+            );
+        }
+    }
+
+    /**
+     * @param {number} delayMs
+     * @returns {Promise<void>}
+     */
+    async rebootBootsel(delayMs) {
+        console.log(`Rebooting device into BOOTSEL with ${delayMs}ms delay`);
+
+        if (this.target.type === 'RP2350') {
+            console.log('RP2350 Reboot to BOOTSEL');
+            const flags = 0x0002;
+            await this.rebootRp2350(flags, 0, 0, delayMs);
+        } else if (this.target.type === 'RP2040') {
+            throw new ProtocolError(
+                'Reboot to BOOTSEL command not supported for RP2040 targets',
+                this.target
+            );
+        } else {
+            throw new ProtocolError(
+                'Reboot to BOOTSEL command not supported for RP2custom targets',
+                this.target
+            );
+        }
+    }
+
+    /**
+     * @param {number} pc
+     * @param {number} sp
+     * @param {number} delayMs
+     * @returns {Promise<void>}
+     */
+    async rebootRp2040(pc, sp, delayMs) {
+        if (this.target.type === 'RP2350') {
+            throw new ProtocolError(
+                'REBOOT command not supported on RP2350',
+                this.target
+            );
+        }
+        
+        console.log(`Rebooting RP2040: pc=${pc.toString(16)}, sp=${sp.toString(16)}, delay=${delayMs}ms`);
+        const cmd = PicobootCmd.reboot(pc, sp, delayMs);
+        await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * @param {number} flags
+     * @param {number} p0
+     * @param {number} p1
+     * @param {number} delayMs
+     * @returns {Promise<void>}
+     */
+    async rebootRp2350(flags, p0, p1, delayMs) {
+        if (this.target.type === 'RP2040') {
+            throw new ProtocolError(
+                'REBOOT2 command not supported on RP2040',
+                this.target
+            );
+        }
+        
+        console.log(`Rebooting RP2350: flags=${flags}, p0=${p0}, p1=${p1}, delay=${delayMs}ms`);
+        const cmd = PicobootCmd.reboot2(flags, p0, p1, delayMs);
+        await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * @param {number} size
+     * @returns {Promise<void>}
+     */
+    async flashEraseStart(size) {
+        const sectorSize = this.target.flashSectorSize();
+        const alignedSize = Math.ceil(size / sectorSize) * sectorSize;
+        console.log(`Erasing flash from start, size rounded to ${alignedSize} bytes`);
+        await this.flashErase(this.target.flashStart(), alignedSize);
+    }
+
+    /**
+     * @param {number} addr
+     * @param {number} size
+     * @returns {Promise<void>}
+     */
+    async flashErase(addr, size) {
+        const sectorSize = this.target.flashSectorSize();
+        
+        if (addr % sectorSize !== 0) {
+            throw new ValidationError(
+                `Erase address ${addr.toString(16)} must be aligned to sector size ${sectorSize}`,
+                this.target
+            );
+        }
+        
+        if (size % sectorSize !== 0) {
+            throw new ValidationError(
+                `Erase size ${size} must be a multiple of sector size ${sectorSize}`,
+                this.target
+            );
+        }
+        
+        console.log(`Erasing flash: addr=0x${addr.toString(16)}, size=${size}`);
+        const cmd = PicobootCmd.flashErase(addr, size);
+        await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * @param {Uint8Array} buf
+     * @returns {Promise<void>}
+     */
+    async flashWriteStart(buf) {
+        await this.flashWrite(this.target.flashStart(), buf);
+    }
+
+    /**
+     * @param {number} addr
+     * @param {Uint8Array} buf
+     * @returns {Promise<void>}
+     */
+    async flashWrite(addr, buf) {
+        const pageSize = this.target.flashPageSize();
+        
+        if (addr % pageSize !== 0) {
+            throw new ValidationError(
+                `Write address ${addr.toString(16)} must be aligned to page size ${pageSize}`,
+                this.target
+            );
+        }
+        
+        console.log(`Writing flash: addr=0x${addr.toString(16)}, size=${buf.length}`);
+        const cmd = PicobootCmd.flashWrite(addr, buf.length);
+        await this.sendCmd(cmd, buf);
+    }
+
+    /**
+     * @param {number} size
+     * @returns {Promise<Uint8Array>}
+     */
+    async flashReadStart(size) {
+        return await this.flashRead(this.target.flashStart(), size);
+    }
+
+    /**
+     * @param {number} addr
+     * @param {number} size
+     * @returns {Promise<Uint8Array>}
+     */
+    async flashRead(addr, size) {
+        console.log(`Reading flash: addr=0x${addr.toString(16)}, size=${size}`);
+        const cmd = PicobootCmd.flashRead(addr, size);
+        return await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * @returns {Promise<void>}
+     */
+    async enterXip() {
+        console.log('Entering XIP mode');
+        const cmd = PicobootCmd.enterXip();
+        await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * @returns {Promise<void>}
+     */
+    async exitXip() {
+        console.log('Exiting XIP mode');
+        const cmd = PicobootCmd.exitXip();
+        await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * OTP Read (RP2350 only)
+     * @param {number} rowIndex - first row to read
+     * @param {number} rowCount - number of rows to read
+     * @param {boolean} ecc - whether to read ECC rows (16-bit) or non-ECC (32-bit)
+     * @returns {Promise<Uint8Array>}
+     */
+    async otpRead(rowIndex, rowCount, ecc) {
+        if (this.target.type !== 'RP2350') {
+            throw new ProtocolError(
+                'OTP read command is only supported on RP2350 targets',
+                this.target
+            );
+        }
+
+        console.log(`Reading OTP: rowIndex=${rowIndex}, rowCount=${rowCount}, ecc=${ecc}`);
+        const cmd = PicobootCmd.otpRead(rowIndex, rowCount, ecc);
+        return await this.sendCmd(cmd, null);
+    }
+
+    /**
+     * OTP Write (RP2350 only)
+     * @param {number} rowIndex - first row to write
+     * @param {Uint8Array} data - data to write
+     * @param {boolean} ecc - whether data contains ECC rows (16-bit) or non-ECC (32-bit)
+     * @returns {Promise<void>}
+     */
+    async otpWrite(rowIndex, data, ecc) {
+        throw new ValidationError('OTP write command is currently disabled for safety reasons', this.target);
+
+        if (this.target.type !== 'RP2350') {
+            throw new ProtocolError(
+                'OTP write command is only supported on RP2350 targets',
+                this.target
+            );
+        }
+
+        if (ecc && (data.length % 2 !== 0)) {
+            throw new ValidationError('OTP data length must be multiple of 2 bytes when writing with ECC', this.target);
+        }
+        if (!ecc && (data.length % 4 !== 0)) {
+            throw new ValidationError('OTP data length must be multiple of 4 bytes when writing without ECC', this.target);
+        }
+
+        console.log(`Writing OTP: rowIndex=${rowIndex}, rowCount=${data.length / (ecc ? 2 : 4)}, ecc=${ecc}`);
+        const cmd = PicobootCmd.otpWrite(rowIndex, data, ecc);
+        await this.sendCmd(cmd, data);
+    }
+    
+    /**
+     * @returns {Target}
+     */
+    getTarget() {
+        return this.target;
+    }
+
+    /**
+     * @param {string} direction - 'in' or 'out'
+     * @param {number} epAddress
+     * @returns ${Promise<boolean>}
+     */
+    async isEndpointHalted(direction, epAddress) {
+        const index = direction === 'in' 
+            ? epAddress | 0x80 
+            : epAddress & ~0x80;
+        
+        const result = await this.device.controlTransferIn({
+            requestType: 'standard',
+            recipient: 'endpoint',
+            request: 0x00,      // GET_STATUS
+            value: 0x0000,
+            index: index
+        }, 2);
+        
+        const status = new Uint16Array(result.data.buffer)[0];
+        return (status & 0x0001) !== 0;  // bit 0 = ENDPOINT_HALT
+    }
+
+    /**
+     * @returns {Promise<void>}
+     */
+    async checkAndClearHalts() {
+        try {
+            if (this.isEndpointHalted('in', this.inEp)) {
+                console.warn('Endpoint is halted, attempting to clear halt condition');
+
+                await this.device.clearHalt('in', this.inEp);
+                console.log('Halt condition cleared');
+            }
+            if (this.isEndpointHalted('out', this.outEp)) {
+                console.warn('OUT Endpoint is halted, attempting to clear halt condition');
+
+                await this.device.clearHalt('out', this.outEp);
+                console.log('OUT Halt condition cleared');
+            }
+        } catch (e) {
+            console.error('Error while checking/clearing halt condition:', e);
+        }
+    }
+
+    /**
+     * @param {number} bufSize
+     * @param {boolean} check
+     * @returns {Promise<Uint8Array>}
+     */
+    async bulkRead(bufSize, check) {
+        const maxPacketSize = this.inEpMaxPacketSize;
+        const transferSize = Math.ceil(bufSize / maxPacketSize) * maxPacketSize;
+        
+        try {
+            console.log(`Performing bulk read: requested=${bufSize}, transferSize=${transferSize}`);
+            const result = await this.device.transferIn(this.inEp, transferSize);
+            console.log('Bulk read completed');
+            
+            if (result.status === 'stall') {
+                // Linux/macOS
+                // This is a hardware stall clear.  INTERFACE_RESET must still
+                // be sent to clear the protocol stall condition.  This will
+                // happen when GET_CMD_STATUS is queried after this error is
+                // thrown, and that returns an error.
+                await this.device.clearHalt('in', this.inEp);
+            }
+            if (result.status !== 'ok') {
+                throw new Error(`Transfer status: ${result.status}`);
+            }
+            
+            const data = new Uint8Array(result.data.buffer);
+            
+            if (check && data.length < bufSize) {
+                throw new Error(`Read size mismatch: expected ${bufSize}, got ${data.length}`);
+            }
+            
+            return data.slice(0, bufSize);
+        } catch (e) {
+            console.error('Bulk read error:', e);
+            // Windows stall path
+            //await this.checkAndClearHalts();
+            throw new UsbError(
+                `Error from device (${e.message})`,
+                this.target,
+                e
+            );
+        }
+    }
+
+    /**
+     * @param {Uint8Array} data
+     * @param {boolean} check
+     * @returns {Promise<number>}
+     */
+    async bulkWrite(data, check) {
+        try {
+            const result = await this.device.transferOut(this.outEp, data);
+            
+            if (result.status === 'stall') {
+                // Linux/macOS
+                // This is a hardware stall clear.  INTERFACE_RESET must still
+                // be sent to clear the protocol stall condition.  This will
+                // happen when GET_CMD_STATUS is queried after this error is
+                // thrown, and that returns an error.
+                await this.device.clearHalt('in', this.inEp);
+            }
+            if (result.status !== 'ok') {
+                throw new Error(`Transfer status: ${result.status}`);
+            }
+            
+            if (check && result.bytesWritten !== data.length) {
+                throw new Error(`Write size mismatch: expected ${data.length}, wrote ${result.bytesWritten}`);
+            }
+
+            //console.log(`Bulk write complete: ${result.bytesWritten} bytes written, data: ${Array.from(data).map(b => b.toString(16).padStart(2, '0')).join(' ')}`);
+       
+            return result.bytesWritten;
+        } catch (e) {
+            console.error('Bulk write error:', e);
+            // Windows stall path
+            //await this.checkAndClearHalts();
+            throw new UsbError(
+                `Error from device (${e.message})`,
+                this.target,
+                e
+            );
+        }
+    }
+
+    /**
+     * @returns {number}
+     */
+    nextToken() {
+        const token = this.cmdToken;
+        this.cmdToken++;
+        return token;
+    }
+}
+
+// ---- pkg/picoboot.js ----
+// Copyright (C) 2026 Piers Finlayson <piers@piers.rocks>
+//
+// MIT License
+
+
+
+
+
+
+class Picoboot {
+    /**
+     * @param {USBDevice} device
+     * @param {Target} target
+     * @param {number} ifNum
+     * @param {number} outEp
+     * @param {number} inEp
+     * @param {number} inEpMaxPacketSize
+     * @param {Object} timeouts
+     */
+    constructor(device, target, ifNum, outEp, inEp, inEpMaxPacketSize, timeouts) {
+        this.device = device;
+        this.target = target;
+        this.ifNum = ifNum;
+        this.outEp = outEp;
+        this.inEp = inEp;
+        this.inEpMaxPacketSize = inEpMaxPacketSize;
+        this.timeouts = timeouts || {
+            endpoint: DEFAULT_ENDPOINT_TIMEOUT,
+            commandStatus: DEFAULT_COMMAND_STATUS_TIMEOUT,
+            reset: DEFAULT_RESET_TIMEOUT,
+        };
+        this.connection = null;
+    }
+
+    /**
+     * @param {USBDevice} device
+     * @param {Object} [timeouts]
+     * @returns {Picoboot}
+     */
+    static fromDevice(device, timeouts) {
+        const target = Target.fromDevice(device);
+        console.log(`Creating Picoboot instance for ${target.toString()}`);
+        
+        let picobootInterface = null;
+        let ifNum = null;
+        
+        // Picoboot can use interface 0 or 1.  While the RP2350 schematic says
+        // interface numbers can change, the RP2350 itself will only use
+        // interface 0 (if mass storage device disabled) and interface 1
+        // otherwise - i.e. more than 1 interface.  That's the logic encoded
+        // here.  Strictly this implementation could be more flexible and
+        // search all interfaces, but it seems like picoboot implementations
+        // will want to work with picotool too, and picotool uses even simpler
+        // logic - either interface 0 (if 1 interface) or interface 1 (if more
+        // than 1 interface).
+        for (const config of device.configurations) {
+            // If there is more than one interface, start at interface[1]
+            const startIndex = config.interfaces.length > 1 ? 1 : 0;
+            console.log(`Found ${config.interfaces.length} interfaces in configuration ${config.configurationValue}, starting search at index ${startIndex}`);
+            for (let i = startIndex; i < config.interfaces.length; i++) {
+                const iface = config.interfaces[i];
+                for (const alt of iface.alternates) {
+                    if (alt.interfaceClass === PICOBOOT_USB_CLASS && 
+                        alt.interfaceSubclass === PICOBOOT_USB_SUBCLASS) {
+                        picobootInterface = alt;
+                        ifNum = iface.interfaceNumber;
+                        console.log(`Found PICOBOOT interface ${ifNum}`);
+                        break;
+                    }
+                }
+                if (picobootInterface) break;
+            }
+            if (picobootInterface) break;
+        }
+        
+        if (!picobootInterface) {
+            throw new ProtocolError(
+                `No PICOBOOT interface found on device`,
+                target
+            );
+        }
+        
+        let inEp = null;
+        let inEpMaxPacketSize = 0;
+        let outEp = null;
+        
+        for (const endpoint of picobootInterface.endpoints) {
+            if (endpoint.type === 'bulk') {
+                if (endpoint.direction === 'in') {
+                    inEp = endpoint.endpointNumber;
+                    inEpMaxPacketSize = endpoint.packetSize;
+                } else if (endpoint.direction === 'out') {
+                    outEp = endpoint.endpointNumber;
+                }
+            }
+        }
+        
+        if (inEp === null || outEp === null) {
+            throw new ProtocolError(
+                `Failed to find bulk endpoints on PICOBOOT interface`,
+                target
+            );
+        }
+        
+        console.log(`Found endpoints: IN=${inEp}, OUT=${outEp}, max_packet_size=${inEpMaxPacketSize}`);
+        
+        return new Picoboot(device, target, ifNum, outEp, inEp, inEpMaxPacketSize, timeouts);
+    }
+
+    /**
+     * @param {Array<Target>} [targets]
+     * @param {Object} [timeouts]
+     * @returns {Promise<Picoboot>}
+     */
+    static async requestDevice(targets, timeouts) {
+        if (!('usb' in navigator)) {
+            throw new UsbError('WebUSB is not supported by this browser', null);
+        }
+
+        const filters = [];
+        
+        if (targets && targets.length > 0) {
+            for (const target of targets) {
+                filters.push({
+                    vendorId: target.getVid(),
+                    productId: target.getPid(),
+                });
+            }
+        } else {
+            filters.push({ vendorId: PICOBOOT_VID, productId: PICOBOOT_PID_RP2040 });
+            filters.push({ vendorId: PICOBOOT_VID, productId: PICOBOOT_PID_RP2350 });
+        }
+        
+        console.log('Requesting USB device from user');
+
+        try {
+            const device = await navigator.usb.requestDevice({ filters });
+            console.log(`User selected device: VID=${device.vendorId.toString(16)}, PID=${device.productId.toString(16)}`);
+            return await Picoboot.fromDevice(device, timeouts);
+        } catch (e) {
+            if (e.name === 'NotFoundError') {
+                throw new NotFoundError('Device request cancelled or no device selected');
+            }
+            throw new UsbError(`Failed to request device: ${e.message}`, null, e);
+        }
+    }
+
+    /**
+     * @param {Array<Target>} [targets]
+     * @param {Object} [timeouts]
+     * @returns {Promise<Array<Picoboot>>}
+     */
+    static async getDevices(targets, timeouts) {
+        const filters = [];
+        
+        if (targets && targets.length > 0) {
+            for (const target of targets) {
+                filters.push({
+                    vendorId: target.getVid(),
+                    productId: target.getPid(),
+                });
+            }
+        } else {
+            filters.push({ vendorId: PICOBOOT_VID, productId: PICOBOOT_PID_RP2040 });
+            filters.push({ vendorId: PICOBOOT_VID, productId: PICOBOOT_PID_RP2350 });
+        }
+        
+        console.log('Getting paired USB devices');
+        
+        try {
+            const devices = await navigator.usb.getDevices();
+            const picobootDevices = [];
+            
+            for (const device of devices) {
+                const matchesFilter = filters.some(filter => 
+                    device.vendorId === filter.vendorId && 
+                    device.productId === filter.productId
+                );
+                
+                if (matchesFilter) {
+                    try {
+                        const picoboot = Picoboot.fromDevice(device, timeouts);
+                        picobootDevices.push(picoboot);
+                    } catch (e) {
+                        console.error(`Failed to create Picoboot from device: ${e.message}`);
+                    }
+                }
+            }
+            
+            console.log(`Found ${picobootDevices.length} PICOBOOT devices`);
+            return picobootDevices;
+        } catch (e) {
+            throw new UsbError(`Failed to get devices: ${e.message}`, null, e);
+        }
+    }
+
+    /**
+     * @returns {Promise<Connection>}
+     */
+    async connect() {
+        if (this.connection) {
+            console.log('Already connected, returning existing connection');
+            return this.connection;
+        }
+        
+        console.log(`Connecting to ${this.target.toString()}`);
+        
+        if (!this.device.opened) {
+            try {
+                await this.device.open();
+                console.log('Device opened');
+            } catch (e) {
+                throw new UsbError(
+                    `Failed to open device: ${e.message}`,
+                    this.target,
+                    e
+                );
+            }
+        }
+        
+        try {
+            await this.device.selectConfiguration(1);
+            console.log('Configuration selected');
+        } catch (e) {
+            throw new UsbError(
+                `Failed to select configuration: ${e.message}`,
+                this.target,
+                e
+            );
+        }
+        
+        try {
+            await this.device.claimInterface(this.ifNum);
+            console.log(`Interface ${this.ifNum} claimed`);
+        } catch (e) {
+            throw new UsbError(
+                `Failed to claim interface: ${e.message}`,
+                this.target,
+                e
+            );
+        }
+        
+        const usbInterface = this.device.configuration.interfaces.find(
+            iface => iface.interfaceNumber === this.ifNum
+        );
+        
+        this.connection = new Connection(
+            this.device,
+            this.target,
+            usbInterface,
+            this.outEp,
+            this.inEp,
+            this.inEpMaxPacketSize,
+            this.timeouts
+        );
+
+        await this.connection.resetInterface(true);
+
+        await this.detectChipType();
+
+        console.log('Connection established');
+        return this.connection;
+    }
+
+    /**
+     * Works out what chip is behind unrecognised USB IDs by asking the device
+     * for its chip info.  Only the RP2350 answers, so a reply means RP2350 and
+     * unlocks the RP2350 operations - REBOOT2, reboot to BOOTSEL and OTP.  If
+     * the device does not answer, the chip stays unknown and those operations
+     * stay unavailable.
+     *
+     * Devices with Raspberry Pi's own USB IDs are already identified by their
+     * product ID, so they are left alone.
+     * @returns {Promise<void>}
+     */
+    async detectChipType() {
+        if (this.target.type !== 'CUSTOM') {
+            return;
+        }
+
+        try {
+            await this.connection.readChipInfo();
+        } catch (e) {
+            console.log(`Device did not return chip info, chip type stays unknown: ${e.message}`);
+            return;
+        }
+
+        console.log(`Device returned chip info - treating ${this.target.toString()} as RP2350`);
+        this.target.type = 'RP2350';
+    }
+
+    /**
+     * Disconnects from the device.
+     * Does not throw on error, logs only.
+     * @returns {Promise<void>}
+     */
+    async disconnect() {
+        if (!this.connection) {
+            return;
+        }
+        
+        console.log(`Disconnecting from ${this.target.toString()}`);
+        
+        try {
+            await this.device.releaseInterface(this.ifNum);
+            console.log(`Interface ${this.ifNum} released`);
+        } catch (e) {
+            console.error(`Failed to release interface: ${e.message}`);
+        }
+        
+        try {
+            await this.device.close();
+            console.log('Device closed');
+        } catch (e) {
+            console.error(`Failed to close device: ${e.message}`);
+        }
+        
+        this.connection = null;
+    }
+
+    /**
+     * @param {Object} timeouts
+     */
+    setTimeouts(timeouts) {
+        this.timeouts = timeouts;
+        if (this.connection) {
+            this.connection.timeouts = timeouts;
+        }
+    }
+
+    /**
+     * @returns {boolean}
+     */
+    isConnected() {
+        return this.connection !== null;
+    }
+
+    /**
+     * @returns {Connection|null}
+     */
+    getConnection() {
+        return this.connection;
+    }
+
+    /**
+     * @returns {Target}
+     */
+    getTarget() {
+        return this.target;
+    }
+
+    /**
+     * @returns {string}
+     */
+    getInfo() {
+        return `${this.device.vendorId.toString(16).padStart(4, '0').toUpperCase()}:${this.device.productId.toString(16).padStart(4, '0').toUpperCase()}`;
+    }
+
+    /**
+     * Gets USB device information
+     * @returns {Object}
+     */
+    getUsbDeviceInfo() {
+        return {
+            vendorId: this.device.vendorId,
+            productId: this.device.productId,
+            productName: this.device.productName,
+            manufacturerName: this.device.manufacturerName,
+            serialNumber: this.device.serialNumber,
+            deviceVersionMajor: this.device.deviceVersionMajor,
+            deviceVersionMinor: this.device.deviceVersionMinor,
+            deviceVersionSubminor: this.device.deviceVersionSubminor,
+            usbVersionMajor: this.device.usbVersionMajor,
+            usbVersionMinor: this.device.usbVersionMinor,
+            usbVersionSubminor: this.device.usbVersionSubminor,
+            deviceClass: this.device.deviceClass,
+            deviceSubclass: this.device.deviceSubclass,
+            deviceProtocol: this.device.deviceProtocol,
+        };
+    }
+
+    /**
+     * Resets the interface.
+     * @returns {Promise<void>}
+     */
+    async resetInterface() {
+        try {
+            await this.connection.resetInterface();
+
+        } catch (e) {
+            console.error(`Failed to perform hard reset: ${e.message}`);
+            try {
+                await this.device.close();
+                console.log('Device closed');
+            } catch (e) {
+                console.error(`Failed to close device: ${e.message}`);
+            }
+        }
+
+        if (!this.connection) {
+            throw new ProtocolError('Not connected');
+        }
+    }
+
+    /**
+     * @param {number} addr
+     * @param {number} size
+     * @returns {Promise<Uint8Array>}
+     */
+    async flashRead(addr, size) {
+        const wasConnected = this.isConnected();
+        
+        if (!wasConnected) {
+            await this.connect();
+        }
+        
+        try {
+            await this.connection.resetInterface();
+
+            // Appears to be required on some RP2350 device
+            await this.connection.exitXip();
+
+            const data = await this.connection.flashRead(addr, size);
+            return data;
+        } finally {
+            if (!wasConnected) {
+                await this.disconnect();
+            }
+        }
+    }
+
+    /**
+     * @param {number} addr
+     * @param {Uint8Array} buf
+     * @returns {Promise<void>}
+     */
+    async flashWrite(addr, buf) {
+        const wasConnected = this.isConnected();
+        
+        if (!wasConnected) {
+            await this.connect();
+        }
+        
+        try {
+            await this.connection.resetInterface();
+
+            // Appears to be required on some RP2350 device
+            await this.connection.exitXip();
+
+            await this.connection.flashWrite(addr, buf);
+        } finally {
+            if (!wasConnected) {
+                await this.disconnect();
+            }
+        }
+    }
+
+    /**
+     * @param {number} addr
+     * @param {number} size
+     * @returns {Promise<void>}
+     */
+    async flashErase(addr, size) {
+        const wasConnected = this.isConnected();
+        
+        if (!wasConnected) {
+            await this.connect();
+        }
+        
+        try {
+            await this.connection.resetInterface();
+
+            // Appears to be required on some RP2350 device
+            await this.connection.exitXip();
+
+            await this.connection.flashErase(addr, size);
+        } finally {
+            if (!wasConnected) {
+                await this.disconnect();
+            }
+        }
+    }
+
+    /**
+     * Resets the interface and exits XIP on RP2040 before performing the
+     * operations.
+     * @param {number} addr
+     * @param {Uint8Array} buf
+     * @returns {Promise<void>}
+     */
+    async flashEraseAndWrite(addr, buf) {
+        const sectorSize = this.target.flashSectorSize();
+        const pageSize = this.target.flashPageSize();
+        
+        if (addr % sectorSize !== 0 || addr % pageSize !== 0) {
+            throw new ValidationError(
+                `Address ${addr.toString(16)} must be aligned to both sector and page size`,
+                this.target
+            );
+        }
+        
+        const eraseSize = Math.ceil(buf.length / sectorSize) * sectorSize;
+        
+        const wasConnected = this.isConnected();
+        
+        if (!wasConnected) {
+            await this.connect();
+        }
+        
+        try {
+            await this.connection.resetInterface();
+
+            // Appears to be required on some RP2350 device
+            await this.connection.exitXip();
+
+            await this.connection.flashErase(addr, eraseSize);
+            await this.connection.flashWrite(addr, buf);
+        } finally {
+            if (!wasConnected) {
+                await this.disconnect();
+            }
+        }
+    }
+
+    /**
+     * @param {number} flags
+     * @param {number} p0
+     * @param {number} p1
+     * @param {number} delayMs
+     * @returns {Promise<void>}
+     */
+    async rebootRp2350(flags, p0, p1, delayMs) {
+        const wasConnected = this.isConnected();
+
+        if (!wasConnected) {
+            await this.connect();
+        }
+
+        try {
+            await this.connection.rebootRp2350(flags, p0, p1, delayMs);
+        } finally {
+            if (!wasConnected) {
+                await this.disconnect();
+            }
+        }
+    }
+}
+
+// ---- pkg/uf2.js ----
+// Copyright (C) 2025 Piers Finlayson <piers@piers.rocks>
+//
+// MIT License
+
+function decodeUF2Block(buffer) {
+    if (buffer.length !== 512) {
+        throw new Error('UF2 block must be 512 bytes');
+    }
+    
+    const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    
+    // Check magic numbers
+    const magic0 = view.getUint32(0, true);
+    const magic1 = view.getUint32(4, true);
+    const magicEnd = view.getUint32(508, true);
+    
+    if (magic0 !== 0x0A324655 || magic1 !== 0x9E5D5157 || magicEnd !== 0x0AB16F30) {
+        throw new Error('Invalid UF2 magic numbers');
+    }
+    
+    const payloadSize = view.getUint32(16, true);
+    
+    return {
+        flags: view.getUint32(8, true),
+        flashAddress: view.getUint32(12, true),
+        payloadSize: payloadSize,
+        blockNumber: view.getUint32(20, true),
+        totalBlocks: view.getUint32(24, true),
+        boardFamily: view.getUint32(28, true),
+        payload: new Uint8Array(buffer.buffer, buffer.byteOffset + 32, payloadSize)
+    };
+}
+
+function uf2ToFlashBuffer(uf2Data) {
+    // First pass - find address range and collect blocks
+    let minAddr = Infinity;
+    let maxAddr = 0;
+    const blocks = [];
+    
+    for (let offset = 0; offset < uf2Data.length; offset += 512) {
+        const blockData = uf2Data.slice(offset, offset + 512);
+        try {
+            const block = decodeUF2Block(blockData);
+            blocks.push(block);
+            minAddr = Math.min(minAddr, block.flashAddress);
+            maxAddr = Math.max(maxAddr, block.flashAddress + block.payloadSize);
+        } catch (e) {
+            console.warn(`Invalid UF2 block at offset ${offset}: ${e.message}`);
+            throw new Error('UF2 file is corrupted or invalid');
+        }
+    }
+    
+    // Create buffer filled with 0xFF (erased flash state)
+    const size = maxAddr - minAddr;
+    const buffer = new Uint8Array(size);
+    buffer.fill(0xFF);
+    
+    // Second pass - copy data into buffer
+    for (const block of blocks) {
+        const offset = block.flashAddress - minAddr;
+        buffer.set(block.payload, offset);
+    }
+
+    console.log(`UF2 converted: Address range 0x${minAddr.toString(16)} - 0x${maxAddr.toString(16)}, Size: ${size} bytes, Blocks: ${blocks.length}`);
+
+    return { 
+        address: minAddr, 
+        data: buffer 
+    };
+}
+
+
+// ==== app.js ====
+// Firmware Flash page
+// Uses the pico⚡flash WebUSB/PICOBOOT library (MIT licensed) — see /pkg/LICENSE-picoflash.txt
+
+// ==================================================================
+// CONFIG — the GitHub repo that holds your firmware files.
+//
+// Paste a repo address here (or, in the Squarespace embed, in the
+// FIRMWARE_REPO_URL line at the very top). Accepted forms:
+//   https://github.com/owner/repo                  (repo root, default branch)
+//   https://github.com/owner/repo/tree/main/firmware  (a folder on a branch)
+//   owner/repo                                      (shorthand)
+//
+// The page lists every .uf2/.bin file it finds in that folder. Add a
+// file to the repo and it appears in the dropdown on the next page
+// load — no code changes. Public repos only; files must be committed
+// in the repo itself (GitHub Release attachments don't work — they
+// lack the CORS header browsers need). Rate limit: 60 GitHub API
+// requests/hour per visitor IP.
+// ==================================================================
+const REPO_URL = window.FIRMWARE_REPO_URL || 'https://github.com/Reveni-Matt/LUMO';
+const EXTENSIONS = ['.uf2', '.bin'];
+
+// Turn a pasted GitHub address into { owner, repo, ref, path }.
+// ref is '' when the URL doesn't name a branch (GitHub then uses the
+// repo's default branch). Branch names containing "/" can't be told
+// apart from folder names in a URL, so the first segment after /tree/
+// is taken as the branch.
+function parseRepoUrl(input) {
+  const cleaned = String(input || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '');
+  let m = cleaned.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/\s]+)\/([^/\s]+?)(?:\.git)?(?:\/(?:tree|blob)\/([^/]+)(?:\/(.+))?)?$/i);
+  if (!m) m = cleaned.match(/^([\w.-]+)\/([\w.-]+?)(?:\.git)?()()$/); // owner/repo shorthand
+  if (!m) return null;
+  return { owner: m[1], repo: m[2], ref: m[3] || '', path: m[4] || '' };
+}
+
+const REPO = parseRepoUrl(REPO_URL);
+
+// Restrict the device picker to these targets. Add a CUSTOM target here
+// (new Target('CUSTOM', vid, pid)) if your product ships with its own
+// USB vendor/product ID programmed into OTP.
+const TARGETS = [new Target('RP2040'), new Target('RP2350')];
+
+// ---- Elements -----------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const el = {
+  connLed: $('connLed'), connLedText: $('connLedText'),
+  deviceEmpty: $('deviceEmpty'), deviceReadout: $('deviceReadout'),
+  connectBtn: $('connectBtn'), disconnectBtn: $('disconnectBtn'),
+  fwSelect: $('fwSelect'),
+  fwStatus: $('fwStatus'), reloadFwBtn: $('reloadFwBtn'),
+  flashBtn: $('flashBtn'), rebootBtn: $('rebootBtn'),
+  progressTrack: $('progressTrack'),
+  log: $('log'),
+};
+
+// ---- State ----------------------------------------------------
+let picoboot = null;
+let firmware = null; // { address, data, fileName, label }
+let versions = [];   // [{ label, url }], newest first, populated from the repo
+
+// ---- Logging ----------------------------------------------------
+function logLine(msg, cls = '') {
+  const line = document.createElement('div');
+  line.className = `line ${cls}`;
+  const ts = new Date().toLocaleTimeString([], { hour12: false });
+  line.textContent = `[${ts}] ${msg}`;
+  el.log.appendChild(line);
+  el.log.scrollTop = el.log.scrollHeight;
+}
+
+// ---- UI helpers ----------------------------------------------------
+function setConnected(isConnected) {
+  el.connLed.classList.toggle('on', isConnected);
+  el.connLedText.textContent = isConnected ? 'Device connected' : 'No device connected';
+  el.connectBtn.style.display = isConnected ? 'none' : '';
+  el.disconnectBtn.style.display = isConnected ? '' : 'none';
+  updateFlashReady();
+  el.rebootBtn.disabled = !isConnected;
+}
+
+function updateFlashReady() {
+  el.flashBtn.disabled = !(picoboot && firmware);
+}
+
+function showDeviceInfo(info, target) {
+  el.deviceEmpty.style.display = 'none';
+  el.deviceReadout.style.display = 'grid';
+  const rows = [
+    ['Chip', target.toString()],
+    ['VID:PID', `0x${info.vendorId.toString(16).padStart(4, '0')} : 0x${info.productId.toString(16).padStart(4, '0')}`],
+    ['Product', info.productName || '—'],
+    ['Serial', info.serialNumber || '—'],
+  ];
+  el.deviceReadout.innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
+
+function setFwStatus(text, cls = '') {
+  el.fwStatus.textContent = text;
+  el.fwStatus.className = `empty-state ${cls}`.trim();
+}
+
+function setBusy(isBusy) {
+  el.progressTrack.classList.toggle('active', isBusy);
+  el.connectBtn.disabled = isBusy;
+  el.flashBtn.disabled = isBusy || !(picoboot && firmware);
+  el.rebootBtn.disabled = isBusy || !picoboot;
+  el.disconnectBtn.disabled = isBusy;
+  el.reloadFwBtn.disabled = isBusy;
+  el.fwSelect.disabled = isBusy;
+}
+
+// ---- Version-aware sort (so "v1.10" is treated as newer than "v1.9") ------
+function versionTokens(name) {
+  const m = name.match(/(\d+(?:\.\d+)*)/);
+  return m ? m[1].split('.').map(Number) : null;
+}
+
+function compareNewestFirst(a, b) {
+  const va = versionTokens(a.name);
+  const vb = versionTokens(b.name);
+  if (va && vb) {
+    const len = Math.max(va.length, vb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (vb[i] || 0) - (va[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+  return b.name.localeCompare(a.name);
+}
+
+// ---- Discover firmware files from the GitHub repo ----------------------------------------------------
+function populateVersionSelect(previousUrl) {
+  el.fwSelect.innerHTML = versions
+    .map((v, i) => `<option value="${i}">${v.label}</option>`)
+    .join('');
+  // Keep the same file selected across a refresh, if it's still there.
+  const stillThereIdx = versions.findIndex((v) => v.url === previousUrl);
+  el.fwSelect.value = stillThereIdx >= 0 ? stillThereIdx : 0;
+}
+
+function selectedVersion() {
+  return versions[Number(el.fwSelect.value)] || versions[0] || null;
+}
+
+async function discoverFirmware() {
+  const previousUrl = selectedVersion()?.url;
+  if (!REPO) {
+    versions = [];
+    el.fwSelect.innerHTML = '';
+    setFwStatus(`"${REPO_URL}" isn't a GitHub repo address. Use e.g. https://github.com/owner/repo`, 'err');
+    logLine('Invalid repo URL — check FIRMWARE_REPO_URL.', 'err');
+    return;
+  }
+  el.fwSelect.disabled = true;
+  setFwStatus('Checking for firmware…');
+  logLine(`Listing firmware in ${REPO.owner}/${REPO.repo}${REPO.path ? '/' + REPO.path : ''}…`, 'cmd');
+
+  const apiPath = REPO.path ? `contents/${REPO.path}` : 'contents';
+  const apiUrl = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/${apiPath}` +
+    (REPO.ref ? `?ref=${encodeURIComponent(REPO.ref)}` : '');
+
+  try {
+    const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!res.ok) {
+      let detail = `GitHub returned ${res.status}`;
+      if (res.status === 403) detail = 'GitHub API rate limit reached — try again later';
+      else if (res.status === 404) detail = `Repo or path not found: ${REPO.owner}/${REPO.repo}/${REPO.path}`;
+      throw new Error(detail);
+    }
+    const listing = await res.json();
+    if (!Array.isArray(listing)) throw new Error('That path is a file, not a folder');
+
+    versions = listing
+      .filter((item) => item.type === 'file' && EXTENSIONS.some((ext) => item.name.toLowerCase().endsWith(ext)))
+      .sort(compareNewestFirst)
+      .map((item, i) => ({
+        label: i === 0 ? `${item.name} (Latest)` : item.name,
+        url: item.download_url,
+      }));
+
+    if (versions.length === 0) {
+      throw new Error(`No firmware files found (looking for ${EXTENSIONS.join(', ')})`);
+    }
+
+    populateVersionSelect(previousUrl);
+    logLine(`Found ${versions.length} firmware file(s).`, 'ok');
+  } catch (e) {
+    versions = [];
+    el.fwSelect.innerHTML = '';
+    setFwStatus(`Couldn't list firmware: ${e.message}`, 'err');
+    logLine(`Firmware listing failed: ${e.message}`, 'err');
+  }
+  el.fwSelect.disabled = false;
+}
+
+// ---- Firmware fetch ----------------------------------------------------
+async function loadFirmware() {
+  const version = selectedVersion();
+  firmware = null;
+  updateFlashReady();
+  if (!version) {
+    setFwStatus('No firmware available.', 'err');
+    return;
+  }
+  setFwStatus('Loading firmware…');
+  logLine(`Fetching ${version.label} from ${version.url}…`, 'cmd');
+  try {
+    const res = await fetch(version.url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const fileName = version.url.split('/').pop().split('?')[0];
+
+    if (fileName.toLowerCase().endsWith('.uf2')) {
+      firmware = { ...uf2ToFlashBuffer(buf), fileName, label: version.label };
+    } else {
+      // Raw .bin — write starting at the target's flash base address.
+      const base = picoboot ? picoboot.getTarget().flashStart() : 0x10000000;
+      firmware = { address: base, data: buf, fileName, label: version.label };
+    }
+
+    setFwStatus(
+      `${version.label} — ${firmware.fileName} (${(firmware.data.length / 1024).toFixed(1)} KB)`,
+      'ok'
+    );
+    logLine(`Loaded ${version.label}: ${firmware.fileName} (${firmware.data.length} bytes)`, 'ok');
+  } catch (e) {
+    setFwStatus(`Couldn't load ${version.label}: ${e.message}`, 'err');
+    logLine(`Firmware fetch failed: ${e.message}`, 'err');
+  }
+  updateFlashReady();
+}
+
+async function refreshFirmware() {
+  el.reloadFwBtn.disabled = true;
+  await discoverFirmware();
+  await loadFirmware();
+  el.reloadFwBtn.disabled = false;
+}
+
+el.fwSelect.addEventListener('change', loadFirmware);
+el.reloadFwBtn.addEventListener('click', refreshFirmware);
+
+// ---- Connect / disconnect ----------------------------------------------------
+el.connectBtn.addEventListener('click', async () => {
+  try {
+    logLine('Requesting device…', 'cmd');
+    picoboot = await Picoboot.requestDevice(TARGETS);
+    await picoboot.connect();
+    await picoboot.getConnection().resetInterface();
+
+    const info = picoboot.getUsbDeviceInfo();
+    const target = picoboot.getTarget();
+    showDeviceInfo(info, target);
+    setConnected(true);
+    logLine(`Connected: ${target.toString()}`, 'ok');
+  } catch (e) {
+    handleError(e, 'Connect');
+  }
+});
+
+el.disconnectBtn.addEventListener('click', async () => {
+  try {
+    if (picoboot) await picoboot.disconnect();
+  } catch (e) {
+    // ignore — device may already be gone
+  } finally {
+    picoboot = null;
+    setConnected(false);
+    logLine('Disconnected.');
+  }
+});
+
+// ---- Flash ----------------------------------------------------
+el.flashBtn.addEventListener('click', async () => {
+  if (!picoboot || !firmware) return;
+  setBusy(true);
+  try {
+    logLine(`Erasing and writing ${firmware.label} (${firmware.data.length} bytes) at 0x${firmware.address.toString(16)}…`, 'cmd');
+    await picoboot.flashEraseAndWrite(firmware.address, firmware.data);
+    logLine('Flash write complete.', 'ok');
+
+    logLine('Rebooting device…', 'cmd');
+    await picoboot.getConnection().reboot(150);
+    logLine('Device rebooted into new firmware.', 'ok');
+
+    // The device just left bootloader mode, so the connection is gone.
+    picoboot = null;
+    setConnected(false);
+  } catch (e) {
+    handleError(e, 'Flash');
+  } finally {
+    setBusy(false);
+  }
+});
+
+el.rebootBtn.addEventListener('click', async () => {
+  if (!picoboot) return;
+  setBusy(true);
+  try {
+    logLine('Rebooting device…', 'cmd');
+    await picoboot.getConnection().reboot(150);
+    logLine('Reboot sent.', 'ok');
+    picoboot = null;
+    setConnected(false);
+  } catch (e) {
+    handleError(e, 'Reboot');
+  } finally {
+    setBusy(false);
+  }
+});
+
+// ---- Errors ----------------------------------------------------
+function handleError(e, context) {
+  if (e && e.name === 'NotFoundError') {
+    logLine(`${context}: no device selected.`);
+    return;
+  }
+  logLine(`${context} failed: ${e && e.message ? e.message : e}`, 'err');
+  console.error(e);
+}
+
+// ---- Startup ----------------------------------------------------
+if (!('usb' in navigator)) {
+  logLine('WebUSB is not available in this browser. Use Chrome, Edge or another Chromium-based browser.', 'err');
+  el.connectBtn.disabled = true;
+}
+
+(async () => {
+  await discoverFirmware();
+  await loadFirmware();
+})();
+
+</script>
